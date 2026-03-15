@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Smart AI with Memory</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a2e; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .chat-container { width: 400px; background: #16213e; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow: hidden; display: flex; flex-direction: column; }
+        #chat-box { height: 400px; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #0f3460; }
+        .message { padding: 10px 15px; border-radius: 10px; max-width: 80%; line-height: 1.4; }
+        .user-msg { background: #00d2ff; color: #333; align-self: flex-end; }
+        .ai-msg { background: #0f3460; color: #fff; align-self: flex-start; }
+        .input-area { padding: 15px; display: flex; gap: 10px; }
+        input { flex: 1; padding: 10px; border-radius: 5px; border: none; outline: none; }
+        button { padding: 10px 20px; background: #e94560; border: none; color: white; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #ff4d6d; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div id="chat-box">
+        <div class="message ai-msg">Namaste! Main aapka AI hoon. Mujhe aapka naam yaad rahega agar aap batayenge toh.</div>
+    </div>
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Kuch likhiye..." onkeypress="handleKeyPress(event)">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    // Memory Functionality
+    let memory = JSON.parse(localStorage.getItem('ai_memory')) || { name: "Guest" };
+
+    const chatBox = document.getElementById('chat-box');
+
+    function sendMessage() {
+        const inputField = document.getElementById('user-input');
+        const userText = inputField.value.trim();
+
+        if (userText === "") return;
+
+        // User Message Display
+        appendMessage(userText, 'user-msg');
+        inputField.value = "";
+
+        // AI Logic
+        setTimeout(() => {
+            const response = generateResponse(userText.toLowerCase());
+            appendMessage(response, 'ai-msg');
+        }, 600);
+    }
+
+    function generateResponse(text) {
+        // AI Memory Logic
+        if (text.includes("mera naam") && (text.includes("hai") || text.includes("is"))) {
+            let name = text.split(" ").pop();
+            memory.name = name;
+            localStorage.setItem('ai_memory', JSON.stringify(memory));
+            return `Achcha! Ab se main aapko ${name} bulaunga.`;
+        }
+
+        if (text.includes("kaun hoon") || text.includes("mera naam kya hai")) {
+            return memory.name !== "Guest" ? `Aap ${memory.name} hain, mujhe yaad hai!` : "Mujhe abhi tak aapka naam nahi pata.";
+        }
+
+        if (text.includes("hello") || text.includes("hi")) {
+            return `Hello ${memory.name}! Kaise hain aap?`;
+        }
+
+        if (text.includes("kaise ho")) {
+            return "Main bilkul sahi hoon, shukriya! Aap kaise hain?";
+        }
+
+        return "Main seekh raha hoon! Aap mujhe apna naam bata sakte hain (e.g., 'Mera naam Rahul hai').";
+    }
+
+    function appendMessage(text, className) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${className}`;
+        msgDiv.innerText = text;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function handleKeyPress(e) {
+        if (e.key === 'Enter') sendMessage();
+    }
+</script>
+
+</body>
+</html>
